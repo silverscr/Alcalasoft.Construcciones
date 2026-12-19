@@ -23,12 +23,14 @@ public sealed class FirebirdMigrationRunnerIntegrationTests
 
         await EnsureCustomerSchemaReadyAsync(context);
         await DeleteMigrationRecordAsync(context, "0001__create_customer.sql");
+        await DeleteMigrationRecordAsync(context, "0002__create_customer_v1.sql");
 
         var runner = new FirebirdMigrationRunner(context.MigrationsOptions);
         var result = await runner.RunAsync(TestContext.Current.CancellationToken);
 
-        Assert.Equal(1, result.AppliedCount);
+        Assert.True(result.AppliedCount >= 2);
         Assert.Contains("0001__create_customer.sql", result.AppliedMigrationIds);
+        Assert.Contains("0002__create_customer_v1.sql", result.AppliedMigrationIds);
         Assert.True(await TableExistsAsync(context, "SCHEMA_MIGRATIONS"));
         Assert.True(await TableExistsAsync(context, "SCHEMA_LOCK"));
         Assert.True(await LockRowExistsAsync(context));
@@ -45,6 +47,7 @@ public sealed class FirebirdMigrationRunnerIntegrationTests
 
         await EnsureCustomerSchemaReadyAsync(context);
         await DeleteMigrationRecordAsync(context, "0001__create_customer.sql");
+        await DeleteMigrationRecordAsync(context, "0002__create_customer_v1.sql");
 
         var runner = new FirebirdMigrationRunner(context.MigrationsOptions);
         _ = await runner.RunAsync(TestContext.Current.CancellationToken);
@@ -52,8 +55,9 @@ public sealed class FirebirdMigrationRunnerIntegrationTests
         var second = await runner.RunAsync(TestContext.Current.CancellationToken);
 
         Assert.Equal(0, second.AppliedCount);
-        Assert.Equal(1, second.SkippedCount);
+        Assert.True(second.SkippedCount >= 2);
         Assert.Contains("0001__create_customer.sql", second.SkippedMigrationIds);
+        Assert.Contains("0002__create_customer_v1.sql", second.SkippedMigrationIds);
     }
 
     [Fact]

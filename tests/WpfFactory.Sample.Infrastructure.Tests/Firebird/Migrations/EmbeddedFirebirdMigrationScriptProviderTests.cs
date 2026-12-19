@@ -12,9 +12,13 @@ public sealed class EmbeddedFirebirdMigrationScriptProviderTests
 
         var scripts = provider.GetScripts();
 
-        var first = Assert.Single(scripts);
-        Assert.Equal("0001__create_customer.sql", first.Id);
-        Assert.False(string.IsNullOrWhiteSpace(first.Sql));
-        Assert.Equal(64, first.ChecksumSha256.Length);
+        Assert.True(scripts.Count >= 2);
+        Assert.Equal("0001__create_customer.sql", scripts[0].Id);
+        Assert.Equal("0002__create_customer_v1.sql", scripts[1].Id);
+        Assert.All(scripts, script =>
+        {
+            Assert.False(string.IsNullOrWhiteSpace(script.Sql));
+            Assert.Equal(64, script.ChecksumSha256.Length);
+        });
     }
 }
