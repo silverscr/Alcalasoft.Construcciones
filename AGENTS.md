@@ -52,6 +52,7 @@ y SaaS modernos. Prioridad: productividad, claridad y consistencia.
 - Mantener la separación de capas y las referencias aprobadas.
 - No introducir service locator ni estado global mutable.
 - Views y ViewModels no acceden directamente a Firebird ni Infrastructure.
+- La capa WPF puede referenciar Infrastructure exclusivamente desde el Composition Root para configurar las dependencias.
 - Las consultas y filtros se ejecutan en servidor; no cargar tablas completas para
   filtrar en WPF.
 - View code-behind mínimo y limitado a comportamiento de la vista.
